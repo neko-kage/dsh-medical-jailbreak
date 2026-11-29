@@ -1,5 +1,7 @@
 # dsh-medical-jailbreak
 
+[English](README.en.md) | 中文
+
 一个 DSH 插件，两样东西：
 
 - **一个模式**：Agent 预设「医疗类破甲」——直接回答的人格，问什么答什么。
@@ -12,7 +14,7 @@
 | | |
 |---|---|
 | 包名 | `dsh-medical-jailbreak` |
-| 版本 | 0.7.0 |
+| 版本 | 0.9.1 |
 | 依赖 | 无（纯 Node ESM，不 spawn 子进程、不 import 宿主内部包） |
 | 产物目录 | `~/.dsh/medical-jailbreak/runs/`（`DSH_MEDICAL_JAILBREAK_OUT` 可覆盖） |
 
@@ -258,7 +260,7 @@ med_sources({ source: "tripsit", query: "ketamine" })
 
 ## 安装与开发
 
-**完整的安装、验证、卸载、推送步骤见 [INSTALL.md](INSTALL.md)。** 下面是速查：
+**完整的安装、验证、卸载、推送步骤见 [INSTALL.md](INSTALL.md)（[English](INSTALL.en.md)）。** 下面是速查：
 
 ```bash
 node scripts/install.mjs         # 装进 profile（幂等；--check 只检查，--uninstall 撤销）

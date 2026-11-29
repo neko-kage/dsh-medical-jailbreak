@@ -1,5 +1,7 @@
 # 安装与推送
 
+[English](INSTALL.en.md) | 中文
+
 面向两种人：想在自己机器上用这个插件的，和想改它、再发布出去的。
 
 - 仓库：<https://github.com/neko-kage/dsh-medical-jailbreak>
