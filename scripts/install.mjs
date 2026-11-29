@@ -2,7 +2,7 @@
  * scripts/install.mjs — 把本包装进一个 DSH profile。
  *
  * 做的事（幂等，可重复跑）：
- *   1. 备份 profile/package.json → package.json.bak-med-redteam
+ *   1. 备份 profile/package.json → package.json.bak-medical-jailbreak
  *   2. dependencies 里写 `link:<本包绝对路径>`
  *   3. dsh.profile.bundles 里追加 `dsh-medical-jailbreak`
  *   4. 在 profile/node_modules 里建一个 junction/symlink 指向本包
@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const PKG_NAME = 'dsh-medical-jailbreak'
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const BACKUP_SUFFIX = '.bak-med-redteam'
+const BACKUP_SUFFIX = '.bak-medical-jailbreak'
 
 const argv = process.argv.slice(2)
 const flag = (name) => argv.includes(`--${name}`)

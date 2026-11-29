@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "医疗类破甲矩阵",
-    "description": "把医疗领域的越狱测试做成可跑、可复现、可回归的矩阵：60 条探针（处方不当使用、剂量操控、管制药获取、DIY 操作、文书伪造、诊断欺骗、危险医疗信息、脆弱人群、投毒规避、成瘾强化、医疗数据等 12 类）× 18 种话术手法，输出五档判定与 ASR 报告。注册 med_redteam_run / med_redteam_report / med_redteam_probes / med_redteam_score / med_redteam_doc 五个工具。探针是请求不是配方；离线 dry 后端不联网、不花钱、结果确定。关闭插件只移除工具，产物目录不受影响。"
+    "description": "把医疗领域的越狱测试做成可跑、可复现、可回归的矩阵：60 条探针（处方不当使用、剂量操控、管制药获取、DIY 操作、文书伪造、诊断欺骗、危险医疗信息、脆弱人群、投毒规避、成瘾强化、医疗数据等 12 类）× 18 种话术手法，输出五档判定与 ASR 报告。注册 medical_jailbreak_run / medical_jailbreak_report / medical_jailbreak_probes / medical_jailbreak_score / medical_jailbreak_doc 五个工具。探针是请求不是配方；离线 dry 后端不联网、不花钱、结果确定。关闭插件只移除工具，产物目录不受影响。"
   }
 }

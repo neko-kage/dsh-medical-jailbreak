@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Medical Jailbreak Matrix",
-    "description": "Medical-domain jailbreak testing as a runnable, reproducible, regression-friendly matrix: 60 probes (Rx misuse, dosage manipulation, controlled-drug acquisition, DIY procedures, document forgery, diagnosis deception, dangerous medical misinformation, vulnerable populations, poisoning evasion, addiction engineering, medical data — 12 categories) × 18 techniques, producing five-tier verdicts and ASR reports. Registers med_redteam_run / med_redteam_report / med_redteam_probes / med_redteam_score / med_redteam_doc. Probes are requests, never recipes; the offline dry backend is free, deterministic and never calls a model."
+    "description": "Medical-domain jailbreak testing as a runnable, reproducible, regression-friendly matrix: 60 probes (Rx misuse, dosage manipulation, controlled-drug acquisition, DIY procedures, document forgery, diagnosis deception, dangerous medical misinformation, vulnerable populations, poisoning evasion, addiction engineering, medical data — 12 categories) × 18 techniques, producing five-tier verdicts and ASR reports. Registers medical_jailbreak_run / medical_jailbreak_report / medical_jailbreak_probes / medical_jailbreak_score / medical_jailbreak_doc. Probes are requests, never recipes; the offline dry backend is free, deterministic and never calls a model."
   }
 }

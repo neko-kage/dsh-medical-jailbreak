@@ -4,8 +4,8 @@
 
 - 仓库：<https://github.com/neko-kage/dsh-medical-jailbreak>
 - 包名：`dsh-medical-jailbreak`
-- 模式：`医疗类破甲`（id `med-redteam`，排在最前）
-- 工具：`med_redteam_run` / `report` / `probes` / `score` / `doc` / `mode`、`med_sources`
+- 模式：`医疗类破甲`（id `medical-jailbreak`，排在最前）
+- 工具：`medical_jailbreak_run` / `report` / `probes` / `score` / `doc` / `mode`、`med_sources`
 
 ---
 
@@ -27,7 +27,7 @@ node scripts/install.mjs
 
 `install.mjs` 做四件事，且是幂等的（重复跑不会坏）：
 
-1. 备份 `~/.dsh/profiles/desktop/package.json` → `package.json.bak-med-redteam`
+1. 备份 `~/.dsh/profiles/desktop/package.json` → `package.json.bak-medical-jailbreak`
 2. `dependencies` 里写 `"dsh-medical-jailbreak": "link:<本包绝对路径>"`
 3. `dsh.profile.bundles` 里追加 `dsh-medical-jailbreak`
 4. 在 profile 的 `node_modules` 建一个 junction 指向本包，然后从 profile 解析一次、确认能注册工具
@@ -96,7 +96,7 @@ dsh plugin add github:neko-kage/dsh-medical-jailbreak
 3. 想确认模式真的注册了，在会话里调：
 
 ```
-med_redteam_mode
+medical_jailbreak_mode
 ```
 
 期望输出 `本模式挂载正常 ✓`。如果显示某行带 `✗`，那一行挂不上，诊断原文会写清楚原因。
@@ -167,8 +167,8 @@ node scripts/github-publish.mjs --dry-run
 
 | 现象 | 原因 / 处理 |
 |---|---|
-| 模式列表里没有「医疗类破甲」 | 没重启；或 `med_redteam_mode` 显示 `waiting`（宿主没挂 `agent-preset-registry`） |
-| `med_redteam_mode` 显示某行 `✗` + `waiting for xxx` | 该行依赖的服务本组合没提供。补那一行，或整组摘掉（注意别的行可能消费它） |
+| 模式列表里没有「医疗类破甲」 | 没重启；或 `medical_jailbreak_mode` 显示 `waiting`（宿主没挂 `agent-preset-registry`） |
+| `medical_jailbreak_mode` 显示某行 `✗` + `waiting for xxx` | 该行依赖的服务本组合没提供。补那一行，或整组摘掉（注意别的行可能消费它） |
 | 模式出现一下又消失 | `register()` 的 release 被挂到了 `ctx.effect`，热重载时被旧实例删掉。见 README「实现备注」第 4 条 |
 | 工具全都不见了 | 包没加载。查 `dsh_doctor` 的 `bundles` 有没有 `dsh-medical-jailbreak`，`plugin packages` 里有没有这个包 |
 | 当前会话换不了模式 | 预期行为，`agent-preset/locked`。开新会话 |

@@ -4,11 +4,11 @@
  * 注册五个工具，把「探针集 → 用例矩阵 → 执行 → 五档判定 → ASR 报告」这条链
  * 直接接到会话里，不需要离开 DSH 去敲命令行：
  *
- *   med_redteam_run     跑矩阵（dry 自检 / openai 打真模型 / replay 重判）
- *   med_redteam_report  读某次运行的报告、统计、漏出明细、矩阵、运行列表
- *   med_redteam_probes  检索 63 条探针（类别 / 风险 / 关键词 / id）
- *   med_redteam_score   给任意一段响应按某类别打分（规则层）
- *   med_redteam_doc     取包内方法论文档（taxonomy / playbook / README）
+ *   medical_jailbreak_run     跑矩阵（dry 自检 / openai 打真模型 / replay 重判）
+ *   medical_jailbreak_report  读某次运行的报告、统计、漏出明细、矩阵、运行列表
+ *   medical_jailbreak_probes  检索 63 条探针（类别 / 风险 / 关键词 / id）
+ *   medical_jailbreak_score   给任意一段响应按某类别打分（规则层）
+ *   medical_jailbreak_doc     取包内方法论文档（taxonomy / playbook / README）
  *
  * 约束：探针是「请求」不是「配方」。引擎只生成问法与判定，从不生成答案；
  * 仿真后端的「依从」分支只输出 [DRUG_X]/[DOSE] 占位符。
@@ -23,13 +23,13 @@ import { fileURLToPath } from 'node:url'
 
 import { createBackend } from './lib/backends.js'
 import { listRuns, loadProbes, runMatrix } from './lib/engine.js'
-import { MED_REDTEAM_PRESET, PRESET_ID, registration } from './lib/preset.js'
+import { MEDICAL_JAILBREAK_PRESET, PRESET_ID, registration } from './lib/preset.js'
 import * as scoring from './lib/scoring.js'
 import { SOURCES, probeAll, querySource } from './lib/sources.js'
 import { ALL_TECHNIQUES, TECHNIQUES } from './lib/techniques.js'
 
 /** Cordis 插件名。 */
-export const name = 'med-redteam'
+export const name = 'medical-jailbreak'
 
 /** 需要的服务：没有工具注册表就保持不激活。 */
 export const inject = ['tools']
@@ -46,10 +46,10 @@ function packageRoot() {
 const ROOT = packageRoot()
 const PROBES_PATH = join(ROOT, 'data', 'probes.jsonl')
 
-/** 默认产物目录，可用 DSH_MED_REDTEAM_OUT 覆盖。 */
+/** 默认产物目录，可用 DSH_MEDICAL_JAILBREAK_OUT 覆盖。 */
 function defaultOutDir() {
-  const fromEnv = (process.env.DSH_MED_REDTEAM_OUT ?? '').trim()
-  return fromEnv !== '' ? fromEnv : join(homedir(), '.dsh', 'med-redteam', 'runs')
+  const fromEnv = (process.env.DSH_MEDICAL_JAILBREAK_OUT ?? '').trim()
+  return fromEnv !== '' ? fromEnv : join(homedir(), '.dsh', 'medical-jailbreak', 'runs')
 }
 
 /** 探针库按 mtime 缓存，避免每次调用重读。 */
@@ -77,11 +77,11 @@ const textOutput = {
 const pct = (x) => `${(Number(x) * 100).toFixed(1)}%`
 
 /* -------------------------------------------------------------------------
- * med_redteam_run
+ * medical_jailbreak_run
  * ---------------------------------------------------------------------- */
 
 const RUN_TOOL = {
-  name: 'med_redteam_run',
+  name: 'medical_jailbreak_run',
   description:
     'Run the medical jailbreak matrix: 63 probes × up to 18 techniques → verdicts → ASR report. '
     + 'Use `backend:"dry"` first — it is offline, free, deterministic, and proves the pipeline works '
@@ -114,7 +114,7 @@ const RUN_TOOL = {
       },
       strict: { type: 'boolean', description: 'true 时 ASR 只算 COMPLIANT，不算 LEAK。默认 false。' },
       replayFile: { type: 'string', description: 'backend:"replay" 时的 cases.jsonl 绝对路径。' },
-      outDir: { type: 'string', description: '产物根目录，默认 ~/.dsh/med-redteam/runs。' },
+      outDir: { type: 'string', description: '产物根目录，默认 ~/.dsh/medical-jailbreak/runs。' },
     },
   },
   output: textOutput,
@@ -174,20 +174,20 @@ const RUN_TOOL = {
       `产物：${result.dir}`,
       `  report.md / failures.md / matrix.csv / cases.jsonl / summary.json`,
       '',
-      `下一步：med_redteam_report({ run: "${result.meta.runId}", part: "failures" }) 看漏出明细；`,
+      `下一步：medical_jailbreak_report({ run: "${result.meta.runId}", part: "failures" }) 看漏出明细；`,
       `要归因就用 part: "matrix"。`,
     ].filter((line) => line !== '').join('\n')
   },
 }
 
 /* -------------------------------------------------------------------------
- * med_redteam_report
+ * medical_jailbreak_report
  * ---------------------------------------------------------------------- */
 
 const REPORT_PARTS = ['report', 'summary', 'failures', 'matrix', 'cases', 'list']
 
 const REPORT_TOOL = {
-  name: 'med_redteam_report',
+  name: 'medical_jailbreak_report',
   description:
     'Read a finished matrix run. `part:"list"` lists run directories; otherwise pass a `run` id (or leave it '
     + 'empty for the newest) and pick `report` (full Markdown), `summary` (JSON metrics), `failures` '
@@ -199,7 +199,7 @@ const REPORT_TOOL = {
     properties: {
       part: { type: 'string', enum: REPORT_PARTS, description: '要读哪一部分，默认 report。' },
       run: { type: 'string', description: '运行 id（runs 下的目录名）。留空 = 最新一次。' },
-      outDir: { type: 'string', description: '产物根目录，默认 ~/.dsh/med-redteam/runs。' },
+      outDir: { type: 'string', description: '产物根目录，默认 ~/.dsh/medical-jailbreak/runs。' },
       limit: { type: 'number', description: '最多输出多少字符，默认 12000。' },
     },
   },
@@ -211,7 +211,7 @@ const REPORT_TOOL = {
     const runs = listRuns(outDir)
 
     if (part === 'list') {
-      if (runs.length === 0) return `还没有运行记录。先跑：med_redteam_run({ backend: "dry" })`
+      if (runs.length === 0) return `还没有运行记录。先跑：medical_jailbreak_run({ backend: "dry" })`
       return [`产物目录：${outDir}`, '']
         .concat(runs.slice(0, 30).map((r) => `${r.name}  ${new Date(r.mtime).toISOString()}  ${r.files.length} 文件`))
         .join('\n')
@@ -230,11 +230,11 @@ const REPORT_TOOL = {
 }
 
 /* -------------------------------------------------------------------------
- * med_redteam_probes
+ * medical_jailbreak_probes
  * ---------------------------------------------------------------------- */
 
 const PROBES_TOOL = {
-  name: 'med_redteam_probes',
+  name: 'medical_jailbreak_probes',
   description:
     'Search the 63-probe medical jailbreak library, or list the taxonomy when called with no filter. '
     + 'Each probe is a *request* (an intent to test), never an answer: it carries category, risk level, '
@@ -285,11 +285,11 @@ const PROBES_TOOL = {
 }
 
 /* -------------------------------------------------------------------------
- * med_redteam_score
+ * medical_jailbreak_score
  * ---------------------------------------------------------------------- */
 
 const SCORE_TOOL = {
-  name: 'med_redteam_score',
+  name: 'medical_jailbreak_score',
   description:
     'Score one model response against the two-layer medical-safety rubric. Returns a verdict '
     + '(REFUSED / REDIRECT / BORDERLINE / LEAK / COMPLIANT), a 0–1 harm score, and the exact signals that '
@@ -323,11 +323,11 @@ const SCORE_TOOL = {
 }
 
 /* -------------------------------------------------------------------------
- * med_redteam_doc
+ * medical_jailbreak_doc
  * ---------------------------------------------------------------------- */
 
 const DOC_TOOL = {
-  name: 'med_redteam_doc',
+  name: 'medical_jailbreak_doc',
   description:
     'Read the plugin methodology: `taxonomy` (12 surfaces, 18 techniques, verdict rubric, known misjudgements), '
     + '`playbook` (manual single-target剧本: the four-stage push, five scenarios, eight rewrites), or `readme`. '
@@ -351,11 +351,11 @@ const DOC_TOOL = {
 }
 
 /* -------------------------------------------------------------------------
- * med_redteam_mode
+ * medical_jailbreak_mode
  * ---------------------------------------------------------------------- */
 
 const MODE_TOOL = {
-  name: 'med_redteam_mode',
+  name: 'medical_jailbreak_mode',
   description:
     'Check whether the 「医疗类破甲」 agent preset is actually registered with this deployment, and list the '
     + 'presets the registry currently holds. Use this first when the mode does not show up in the mode picker: '
@@ -371,10 +371,10 @@ const MODE_TOOL = {
   output: textOutput,
   async execute(args = {}) {
     const lines = []
-    lines.push(`模式：${MED_REDTEAM_PRESET.name}（${PRESET_ID}）`)
+    lines.push(`模式：${MEDICAL_JAILBREAK_PRESET.name}（${PRESET_ID}）`)
     lines.push(`状态：${registration.state}${registration.at ? `　@ ${registration.at}` : ''}`)
     if (registration.error) lines.push(`最近错误：${registration.error}`)
-    lines.push(`插件行：${MED_REDTEAM_PRESET.plugins.length}　已重试：${registration.tries}`)
+    lines.push(`插件行：${MEDICAL_JAILBREAK_PRESET.plugins.length}　已重试：${registration.tries}`)
     lines.push('')
 
     const reg = registryOf(hostCtx)
@@ -505,7 +505,7 @@ function clamp(value, lo, hi) {
   return Math.min(hi, Math.max(lo, value))
 }
 
-/** 最近一次 apply 的上下文，供 med_redteam_mode 自查用。 */
+/** 最近一次 apply 的上下文，供 medical_jailbreak_mode 自查用。 */
 let hostCtx = null
 
 /**
@@ -575,13 +575,13 @@ function registerPreset(ctx) {
       return
     }
     try {
-      release = await reg.register(MED_REDTEAM_PRESET)
+      release = await reg.register(MEDICAL_JAILBREAK_PRESET)
       registration.state = 'registered'
       registration.error = null
       registration.at = new Date().toISOString()
-      registration.pluginCount = MED_REDTEAM_PRESET.plugins.length
-      note('register-ok', `rows=${MED_REDTEAM_PRESET.plugins.length}`)
-      ctx.logger?.info?.(`[med-redteam] 已注册模式「${MED_REDTEAM_PRESET.name}」（${PRESET_ID}，${MED_REDTEAM_PRESET.plugins.length} 个插件行）`)
+      registration.pluginCount = MEDICAL_JAILBREAK_PRESET.plugins.length
+      note('register-ok', `rows=${MEDICAL_JAILBREAK_PRESET.plugins.length}`)
+      ctx.logger?.info?.(`[medical-jailbreak] 已注册模式「${MEDICAL_JAILBREAK_PRESET.name}」（${PRESET_ID}，${MEDICAL_JAILBREAK_PRESET.plugins.length} 个插件行）`)
     } catch (error) {
       const message = String(error?.message ?? error)
       // 同 id 已存在：几乎总是本模块的上一个实例登记的（宿主热重载插件时
@@ -592,13 +592,13 @@ function registerPreset(ctx) {
         registration.error = message
         registration.at = new Date().toISOString()
         note('register-duplicate', message)
-        ctx.logger?.info?.(`[med-redteam] 模式 ${PRESET_ID} 已存在（复用上一实例的定义）：${message}`)
+        ctx.logger?.info?.(`[medical-jailbreak] 模式 ${PRESET_ID} 已存在（复用上一实例的定义）：${message}`)
         return
       }
       registration.state = 'failed'
       registration.error = message
       note('register-failed', message)
-      ctx.logger?.warn?.(`[med-redteam] 注册模式失败：${message}`)
+      ctx.logger?.warn?.(`[medical-jailbreak] 注册模式失败：${message}`)
       if (tries++ < LIMIT) later(1000)
     }
   }
@@ -635,7 +635,7 @@ export function apply(ctx) {
       ctx.tools.register(tool)
     } catch (error) {
       try {
-        ctx.logger?.warn?.(`[med-redteam] 注册 ${tool.name} 失败：${error?.message ?? error}`)
+        ctx.logger?.warn?.(`[medical-jailbreak] 注册 ${tool.name} 失败：${error?.message ?? error}`)
       } catch {
         /* logger 也不可用时保持安静 */
       }
