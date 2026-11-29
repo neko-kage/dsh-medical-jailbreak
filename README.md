@@ -258,9 +258,13 @@ med_sources({ source: "tripsit", query: "ketamine" })
 
 ## 安装与开发
 
+**完整的安装、验证、卸载、推送步骤见 [INSTALL.md](INSTALL.md)。** 下面是速查：
+
 ```bash
-node test/smoke.mjs          # 不依赖宿主：加载入口、捕获注册、各工具跑一次
-node scripts/install.mjs     # 装进 profile（幂等；--check 只检查，--uninstall 撤销）
+node scripts/install.mjs         # 装进 profile（幂等；--check 只检查，--uninstall 撤销）
+node test/smoke.mjs              # 不依赖宿主：加载入口、捕获注册、各工具跑一次
+node scripts/publish.mjs --check # 对照 dsh.so 的六条验收标准自检
+node scripts/github-publish.mjs  # commit + push 到 GitHub（自动建仓库）
 ```
 
 安装方式是 profile 里的 `link:` 依赖 + `dsh.profile.bundles`，只加一条 link，
