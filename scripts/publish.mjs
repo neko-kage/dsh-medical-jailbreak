@@ -19,8 +19,11 @@
  * ## 用法
  *
  *   node scripts/publish.mjs                 # 自检 + 打包 + 生成条目
- *   node scripts/publish.mjs --bump patch    # 先升版本（patch|minor|major）再打包
+ *   node scripts/publish.mjs --bump patch    # 先升版本（patch|minor）再打包
  *   node scripts/publish.mjs --check         # 只跑自检，不打包
+ *
+ * **版本策略**：停在 `0.x.x`。跨主版本（1.0.0）只在用户明确要求时做，
+ * 且必须显式 `--allow-major`，否则 `--bump major` 直接被拒。
  *
  * 产物（`dist/`）：
  *   dsh-medical-jailbreak-<version>.tgz   安装包
@@ -62,6 +65,13 @@ const bumpKind = opt('bump', '')
 if (bumpKind !== '') {
   if (!['patch', 'minor', 'major'].includes(bumpKind)) {
     console.error(`--bump 只接受 patch|minor|major，收到 ${bumpKind}`)
+    process.exit(1)
+  }
+  // 版本策略：主版本停在 0。跨到 1.x 属于大版本，只在用户明确要求时做，
+  // 而且要显式加 --allow-major，免得「顺手升一下」把 0.x 系列提前结束。
+  if (bumpKind === 'major' && !argv.includes('--allow-major')) {
+    console.error('版本策略：当前走 0.x.x。主版本改动只在用户明确要求「升到 1.0.0」时进行；'
+      + '\n确认过之后加 --allow-major 重跑。')
     process.exit(1)
   }
   pkg.version = bump(pkg.version, bumpKind)

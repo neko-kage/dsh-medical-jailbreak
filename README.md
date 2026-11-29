@@ -309,6 +309,9 @@ node scripts/publish.mjs --bump patch   # 升版本 → 自检 → 打包 → �
 node scripts/publish.mjs --check        # 只跑自检，不打包
 ```
 
+**版本停在 `0.x.x`**（`0.9.0` → `0.9.1` → `0.10.0`，patch/minor 都行）。跨到 `1.0.0`
+只在明确要求时做：`--bump major` 默认被脚本拒绝，要 `--allow-major` 才放行。
+
 产物在 `dist/`：
 
 | 文件 | 内容 |

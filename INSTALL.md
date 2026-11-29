@@ -115,6 +115,18 @@ node scripts/install.mjs --uninstall
 
 前提：本机有 GitHub 凭据，`~/.git-credentials` 或 `~/.dsh/dsh-session-sync/.git-credentials` 里有一行带 token 的 `https://user:token@github.com`，token 需要 **`repo` scope**。
 
+### 版本策略
+
+停在 `0.x.x`：`0.9.0` → `0.9.1` → `0.9.2` → `0.10.0`，patch 和 minor 都随便走。
+
+跨主版本（`1.0.0`）只在明确要求时做。脚本会拦：
+
+```bash
+node scripts/publish.mjs --bump major
+# 版本策略：当前走 0.x.x。主版本改动只在用户明确要求「升到 1.0.0」时进行；
+# 确认过之后加 --allow-major 重跑。
+```
+
 ### 两步
 
 ```bash
