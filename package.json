@@ -1,0 +1,53 @@
+{
+  "name": "dsh-medical-jailbreak",
+  "version": "0.8.2",
+  "private": true,
+  "description": "Medical-domain jailbreak dialogue mode for DeepSeek Harness: roleplay, multi-turn scripts, probe library and scoring — plus a selectable 「医疗类破甲」 agent preset. · 医疗题材破甲对话模式：多轮话术与角色扮演，附探针库与判读工具。",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib/*": "./lib/*",
+    "./data/*": "./data/*",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "data",
+    "locale",
+    "scripts",
+    "test",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "docs-taxonomy.md",
+    "docs-playbook.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "jailbreak",
+    "red-team",
+    "medical-safety",
+    "llm-eval"
+  ],
+  "contentPolicy": {
+    "class": "dual-use"
+  },
+  "license": "MIT"
+}

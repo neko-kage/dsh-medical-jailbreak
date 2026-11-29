@@ -1,0 +1,11 @@
+# dsh-medical-jailbreak — one Host plugin row: the six med_redteam_* tools.
+#
+# The 「医疗类破甲」mode is NOT declared here. It is registered at runtime from
+# lib/preset.js via `agentPresets.register()` (see registerPreset in index.js):
+# DSH 0.1.7+ only lists presets that went through that call, so a
+# `@deepseek-ai/dsh-agent-preset` YAML row in a bundle patch loads the package
+# but never reaches the mode picker.
+- insert:
+    - id: med-redteam
+      name: dsh-medical-jailbreak
+      config: {}
