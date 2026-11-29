@@ -14,7 +14,7 @@ A DSH plugin that ships two things:
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.9.1 |
+| Version | 0.9.3 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 

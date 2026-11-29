@@ -79,6 +79,20 @@ if (bumpKind !== '') {
   console.log(`version → ${pkg.version}`)
 }
 
+// 版本号也写在 README 的表格里，bump 时一并同步，免得文档里的版本过期。
+for (const file of ['README.md', 'README.en.md']) {
+  const path = join(ROOT, file)
+  if (!existsSync(path)) continue
+  const text = readFileSync(path, 'utf8')
+  const next = text
+    .replace(/(\| 版本 \| )\d+\.\d+\.\d+( \|)/, `$1${pkg.version}$2`)
+    .replace(/(\| Version \| )\d+\.\d+\.\d+( \|)/, `$1${pkg.version}$2`)
+  if (next !== text) {
+    writeFileSync(path, next, 'utf8')
+    console.log(`synced ${file} → ${pkg.version}`)
+  }
+}
+
 // ── 验收自检（对照 dsh.so/submit 的六条） ──────────────────────────────────
 const checks = [
   ['DSH 兼容信号（package.json 的 dsh 字段）', pkg.dsh !== undefined],
