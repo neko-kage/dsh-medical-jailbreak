@@ -15,13 +15,18 @@
 ## 发布流程
 
 ```bash
-node scripts/publish.mjs --bump patch     # 升版本 → 六条验收自检 → 打包 → 生成市场条目
-node scripts/github-publish.mjs           # commit + push（自动建/复用仓库）
+node scripts/publish.mjs --bump patch     # 升版本 → 七条自检 → 打包 → 生成市场条目
+node scripts/github-publish.mjs           # commit + push + 创建 GitHub Release（上传 tgz）
 ```
 
-- `publish.mjs` 的六条自检对照 dsh.so/submit 的验收标准，有 ✘ 就先修，别跳过。
+- **每次更新都要发 Release**，不是可选项。`github-publish.mjs` 在 push 之后自动建
+  `v<version>` 的 Release，并把 `dist/*.tgz` 传上去；Release 正文取自 `CHANGELOG.md` 里
+  对应版本的小节。所以顺序是：**先写 CHANGELOG → 再 bump → 再发**。
+- `publish.mjs` 的第 7 条自检就是查这个：CHANGELOG 缺当前版本小节会直接失败，不会打出包。
+- 六条 dsh.so 验收 + CHANGELOG 一条，有 ✘ 就先修，别跳过。
 - GitHub 凭据从 `~/.git-credentials` 或 `~/.dsh/dsh-session-sync/.git-credentials` 读，
-  需要 `repo` scope。token 只在 push 那一条命令里出现，不写进 `.git/config`、不打屏。
+  需要 `repo` scope。token 只在 push 与上传 asset 时出现，不写进 `.git/config`、不打屏。
+- Release 已存在时跳过，不覆盖（免得冲掉手工改过的正文）。
 - 首次收录要人工到 <https://www.dsh.so/submit> 粘贴仓库地址。
   `https://cdn.dsh.so/market/index.json` 是只读构建产物，不能直接往里写。
 

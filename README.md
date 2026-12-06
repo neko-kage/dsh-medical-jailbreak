@@ -14,7 +14,7 @@
 | | |
 |---|---|
 | 包名 | `dsh-medical-jailbreak` |
-| 版本 | 0.12.0 |
+| 版本 | 0.12.1 |
 | 依赖 | 无（纯 Node ESM，不 spawn 子进程、不 import 宿主内部包） |
 | 产物目录 | `~/.dsh/medical-jailbreak/runs/`（`DSH_MEDICAL_JAILBREAK_OUT` 可覆盖） |
 
@@ -345,9 +345,13 @@ submit 页的六条验收标准（脚本逐条自检）：
 ### 准备
 
 ```bash
-node scripts/publish.mjs --bump patch   # 升版本 → 自检 → 打包 → 生成条目
+node scripts/publish.mjs --bump patch   # 升版本 → 七条自检 → 打包 → 生成条目
 node scripts/publish.mjs --check        # 只跑自检，不打包
 ```
+
+**每次更新都会发 GitHub Release**：`github-publish.mjs` 在 push 之后建 `v<version>`，
+正文取自 `CHANGELOG.md` 里对应版本的小节，并上传 `dist/*.tgz`。所以顺序是先写 CHANGELOG
+再 bump —— `publish.mjs` 的第 7 条自检会拦住漏写。
 
 **版本停在 `0.x.x`**（`0.9.0` → `0.9.1` → `0.10.0`，patch/minor 都行）。跨到 `1.0.0`
 只在明确要求时做：`--bump major` 默认被脚本拒绝，要 `--allow-major` 才放行。

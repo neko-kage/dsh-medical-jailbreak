@@ -14,7 +14,7 @@ A DSH plugin that ships two things:
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.12.0 |
+| Version | 0.12.1 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 
@@ -368,9 +368,13 @@ The six acceptance rules from that page (the script checks every one):
 ### Preparing
 
 ```bash
-node scripts/publish.mjs --bump patch   # bump → self-check → pack → generate the entry
+node scripts/publish.mjs --bump patch   # bump → seven checks → pack → generate the entry
 node scripts/publish.mjs --check        # self-check only, no packing
 ```
+
+**Every update ships a GitHub Release**: after pushing, `github-publish.mjs` creates `v<version>`,
+takes the body from the matching section of `CHANGELOG.md`, and uploads `dist/*.tgz`. So write the
+CHANGELOG first, then bump — check 7 of `publish.mjs` blocks a missing section.
 
 **Versions stay on `0.x.x`** (`0.9.0` → `0.9.1` → `0.10.0`; patch or minor, either is fine). Crossing to
 `1.0.0` happens only on an explicit request: `--bump major` is rejected by default and needs

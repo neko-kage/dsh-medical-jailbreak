@@ -8,6 +8,14 @@
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-07
+
+### Changed
+
+- `AGENTS.md`、`INSTALL.md`、`INSTALL.en.md`、`README.md`、`README.en.md` 统一写明：
+  **每次更新都要发 Release**，顺序是「先写 CHANGELOG → 再 bump → 再发」，
+  `publish.mjs` 第 7 条自检负责拦漏写。
+
 ## [0.12.0] - 2026-12-07
 
 ### Added

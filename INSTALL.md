@@ -129,15 +129,24 @@ node scripts/publish.mjs --bump major
 # 确认过之后加 --allow-major 重跑。
 ```
 
-### 两步
+### 两步（第二步里包含发 Release）
 
 ```bash
-# 1. 升版本 + 六条验收自检 + 打包 + 生成市场条目
+# 1. 升版本 + 七条自检 + 打包 + 生成市场条目
 node scripts/publish.mjs --bump patch
 
-# 2. commit + push（自动建仓库、自动设 remote）
+# 2. commit + push + 创建 GitHub Release（自动上传 tgz）
 node scripts/github-publish.mjs
 ```
+
+**每次更新都要发 Release。** `github-publish.mjs` 在 push 完成后会：
+
+1. 用 `v<version>` 建一个 GitHub Release
+2. 正文取自 `CHANGELOG.md` 里 `## [<version>]` 到下一个 `## [` 之间的小节
+3. 把 `dist/dsh-medical-jailbreak-<version>.tgz` 作为 asset 上传
+
+所以顺序是 **先写 CHANGELOG → 再 bump**。`publish.mjs` 的第 7 条自检会查这个：
+CHANGELOG 里没有当前版本的小节，直接失败，不会打出包。Release 已存在时跳过，不覆盖。
 
 `--bump` 取 `patch` / `minor` / `major`；不带就只重新打包不升版本。
 

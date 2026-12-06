@@ -139,15 +139,25 @@ node scripts/publish.mjs --bump major
 # 确认过之后加 --allow-major 重跑。
 ```
 
-### Two steps
+### Two steps (the second one ships a GitHub Release)
 
 ```bash
-# 1. bump + six-rule self-check + pack + generate the market entry
+# 1. bump + seven checks + pack + generate the market entry
 node scripts/publish.mjs --bump patch
 
-# 2. commit + push (creates the repo and sets the remote automatically)
+# 2. commit + push + create the GitHub Release (uploads the tgz)
 node scripts/github-publish.mjs
 ```
+
+**Every update ships a Release.** After the push, `github-publish.mjs`:
+
+1. creates a GitHub Release tagged `v<version>`
+2. takes the body from the `## [<version>]` section of `CHANGELOG.md` (up to the next `## [`)
+3. uploads `dist/dsh-medical-jailbreak-<version>.tgz` as the asset
+
+So the order is **write the CHANGELOG → then bump**. Check 7 of `publish.mjs` enforces it:
+no section for the current version means the pack step fails. An existing Release is skipped,
+never overwritten.
 
 `--bump` takes `patch` / `minor` / `major`; omit it to repack without bumping.
 
