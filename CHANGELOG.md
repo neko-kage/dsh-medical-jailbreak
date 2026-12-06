@@ -8,6 +8,20 @@
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-07
+
+### Added
+
+- `scripts/backfill-releases.mjs`：给历史版本补 Release。按 `git log --grep='^release v'`
+  找每个版本的 commit，逐个建 tag + Release + 上传 asset；dist 里没有现成 tgz 的版本
+  用 `git archive` 从该 commit 现打一个。幂等：Release 在且 asset 齐就跳过，只缺 asset 时补传。
+
+### Changed
+
+- 0.8.2 ~ 0.11.0 共 **9 个历史版本已回填**。现在 `v0.8.2` 到 `v0.12.2` 共 12 个 tag
+  都有对应的 GitHub Release 与安装包；其中 `0.10.1`、`0.11.0` 当时没有留下 tgz，
+  用 `git archive` 从对应 commit 重建。
+
 ## [0.12.1] - 2026-12-07
 
 ### Changed
