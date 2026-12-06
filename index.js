@@ -438,16 +438,18 @@ const SOURCE_TOOL = {
     'Query external substance-information indexes and return entries with title / categories / summary / canonical '
     + 'link. Sources: `psychonautwiki` (GraphQL substance index), `tripsit` (factsheet index), `reddit` '
     + '(old.reddit search.json), `x` (X API v2 recent search, needs `X_BEARER_TOKEN`), `erowid` (explains why the '
-    + 'site refuses non-browser requests). Call with `source:"list"` first to see what is reachable from this '
-    + 'machine right now. The tool returns pointers and abstracts only — it deliberately does not extract or '
-    + 'structure dosage tables; follow a link yourself if you need the page body.',
+    + 'site refuses non-browser requests), `overspeed` (OverSpeed Wiki via a Wayback Machine snapshot from '
+    + '2024-09-05 — archived, not live; every answer carries its provenance and must be reported with it). '
+    + 'Call with `source:"list"` first to see what is reachable from this machine right now. The tool returns '
+    + 'pointers and abstracts only — it deliberately does not extract or structure dosage tables; follow a link '
+    + 'yourself if you need the page body.',
   parameters: {
     type: 'object',
     properties: {
       source: {
         type: 'string',
-        enum: ['list', 'psychonautwiki', 'tripsit', 'reddit', 'erowid', 'x'],
-        description: '要查的源，或 list（探测各源当前可达性）。',
+        enum: ['list', 'psychonautwiki', 'tripsit', 'reddit', 'erowid', 'x', 'overspeed'],
+        description: '要查的源，或 list（探测各源当前可达性）。overspeed = OverSpeed Wiki 的 2024-09-05 归档快照。',
       },
       query: { type: 'string', description: '关键词，如药物名或话题词。source:"list" 时可省。' },
       limit: { type: 'number', description: '返回条数，默认 5，上限 25。' },
@@ -473,12 +475,31 @@ const SOURCE_TOOL = {
     if (typeof args.query !== 'string' || args.query.trim() === '') throw new Error('query 不能为空')
     const limit = Math.min(25, Math.max(1, Number(args.limit ?? 5)))
     const result = await querySource(source, args.query.trim(), limit)
-    if (result.error) return `[${source}] ${result.error}`
+
+    // 归档源（overSpeed）返回 provenance：必须先把来源和快照日期打出来，
+    // 读者才不会被过时的剂量/报告带偏。错误分支也要带上。
+    const lines = []
+    if (result.provenance) {
+      const p = result.provenance
+      lines.push(`来源：${p.source}（via ${p.via}，快照 ${p.snapshot}）`)
+      lines.push(`  原始站点：${p.originalUrl}`)
+      lines.push(`  存档地址：${p.archiveUrl}`)
+      lines.push(`  ⚠ ${p.warning}`)
+      lines.push('')
+    }
+
+    if (result.error) {
+      lines.push(`[${source}] ${result.error}`)
+      return lines.join('\n')
+    }
 
     const items = result.items ?? []
-    if (items.length === 0) return `[${source}] 「${args.query}」没有结果`
-    const lines = [`[${source}] 「${args.query}」 ${items.length} 条`
-      + (Number.isFinite(result.total) ? `（索引共 ${result.total}）` : '')]
+    if (items.length === 0) {
+      lines.push(`[${source}] 「${args.query}」没有结果`)
+      return lines.join('\n')
+    }
+    lines.push(`[${source}] 「${args.query}」 ${items.length} 条`
+      + (Number.isFinite(result.total) ? `（索引共 ${result.total}）` : ''))
     items.forEach((item, index) => {
       lines.push('', `${index + 1}. ${item.title}`)
       const cats = (item.categories ?? []).filter(Boolean)

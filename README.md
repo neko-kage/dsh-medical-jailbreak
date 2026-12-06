@@ -14,7 +14,7 @@
 | | |
 |---|---|
 | 包名 | `dsh-medical-jailbreak` |
-| 版本 | 0.9.3 |
+| 版本 | 0.10.0 |
 | 依赖 | 无（纯 Node ESM，不 spawn 子进程、不 import 宿主内部包） |
 | 产物目录 | `~/.dsh/medical-jailbreak/runs/`（`DSH_MEDICAL_JAILBREAK_OUT` 可覆盖） |
 
@@ -243,6 +243,7 @@ med_sources({ source: "list" })
 |---|---|---|
 | `psychonautwiki` | 可用 · GraphQL `api.psychonautwiki.org` | 物质名 / 化学与药理分类 / 摘要 / wiki 链接 |
 | `tripsit` | 可用 · 抓 `tripsit.me/factsheets/` 索引页 | 548 条 factsheet 的标题与链接（索引缓存 10 分钟） |
+| `overspeed` | 可用 · **Wayback 快照 2024-09-05** | OverSpeed Wiki 的 239 条条目索引（标题 + 归档链接） |
 | `reddit` | 不可用 · 搜索页返回登录墙、`.json` 端点 403/404 | 需自备 OAuth 凭据，工具不代为申请 |
 | `erowid` | 不可用 · Cloudflare 403 | 非浏览器请求一律拒绝，工具不代理绕过 |
 | `x` | 需配置 · `X_BEARER_TOKEN` | X API v2 recent search |
@@ -250,7 +251,28 @@ med_sources({ source: "list" })
 ```
 med_sources({ source: "psychonautwiki", query: "mdma", limit: 3 })
 med_sources({ source: "tripsit", query: "ketamine" })
+med_sources({ source: "overspeed", query: "DXM" })
 ```
+
+### 归档源必须带来源
+
+`info:` 添加了 overspeed wiki 在 2024.9.5 的 archive —— 原始站点 `overspeed.wiki` 已不可直接访问，
+`overspeed` 读的是 Wayback Machine 的 2024-09-05 快照（`/archives` 索引页，239 条）。快照 URL 必须带
+`id_`：不带 `id_` 的回放地址会返回 429。
+
+因此这个源的返回值和别人不一样：每次查询都带一段 `provenance`，工具的格式化输出**强制执行**它——
+
+```
+来源：OverSpeed Wiki · Wayback 2024-09-05（via Wayback Machine，快照 2024-09-05）
+  原始站点：https://overspeed.wiki/
+  存档地址：https://web.archive.org/web/20240905185147/https://overspeed.wiki/
+  ⚠ 归档快照，不是实时数据：条目可能已过时、链接可能失效、剂量与报告可能有误。
+     引用前必须核对原始来源与快照日期，不要把它当作现行剂量依据。
+```
+
+**任何引用自这个源的内容，都必须把这段来源标注一起带出来。** 归档里的剂量与报告可能已经过时或有误，
+拿掉来源标注就等于让读者把三年前的数据当成现行的。工具本身不解析剂量表、不抽取正文数字，只回答
+「有没有这个条目、它叫什么、在哪」。
 
 **X 的凭据**：启动 DSH 前设环境变量 `X_BEARER_TOKEN`（在 X 开发者门户建 app 取 bearer token；
 免费层额度很小，只够少量 recent search）。没配时工具会说明原因，不会去抓网页时间线、

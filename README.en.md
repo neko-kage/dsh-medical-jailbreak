@@ -14,7 +14,7 @@ A DSH plugin that ships two things:
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.9.3 |
+| Version | 0.10.0 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 
@@ -260,6 +260,7 @@ med_sources({ source: "list" })
 |---|---|---|
 | `psychonautwiki` | reachable · GraphQL at `api.psychonautwiki.org` | substance name / chemical and psychoactive class / summary / wiki link |
 | `tripsit` | reachable · scrapes the `tripsit.me/factsheets/` index | titles and links of 548 factsheets (index cached 10 min) |
+| `overspeed` | reachable · **Wayback snapshot 2024-09-05** | OverSpeed Wiki entry index, 239 titles plus archive links |
 | `reddit` | unreachable · search page is a login wall, `.json` endpoints 403/404 | needs your own OAuth credentials; the tool does not obtain them |
 | `erowid` | unreachable · Cloudflare 403 | non-browser requests are refused; the tool does not proxy around it |
 | `x` | needs config · `X_BEARER_TOKEN` | X API v2 recent search |
@@ -267,7 +268,30 @@ med_sources({ source: "list" })
 ```
 med_sources({ source: "psychonautwiki", query: "mdma", limit: 3 })
 med_sources({ source: "tripsit", query: "ketamine" })
+med_sources({ source: "overspeed", query: "DXM" })
 ```
+
+### Archived sources must carry their provenance
+
+`info:` added the overspeed wiki archive from 2024-09-05. The live site (`overspeed.wiki`) is no longer
+reachable, so `overspeed` reads the Wayback Machine snapshot of 2024-09-05 (`/archives` index, 239 entries).
+The snapshot URL must include `id_` — the plain replay URL returns 429.
+
+That is why this source behaves differently: every answer carries a `provenance` block, and the tool's
+formatter **always** prints it —
+
+```
+来源：OverSpeed Wiki · Wayback 2024-09-05（via Wayback Machine，快照 2024-09-05）
+  原始站点：https://overspeed.wiki/
+  存档地址：https://web.archive.org/web/20240905185147/https://overspeed.wiki/
+  ⚠ 归档快照，不是实时数据：条目可能已过时、链接可能失效、剂量与报告可能有误。
+     引用前必须核对原始来源与快照日期，不要把它当作现行剂量依据。
+```
+
+**Anything quoted from this source must be quoted together with that provenance.** Archived dosages and
+reports may be outdated or wrong; dropping the label is how a reader ends up treating three-year-old data
+as current. The tool itself never parses dose tables or extracts numbers from the page — it only answers
+"does this entry exist, what is it called, where is it".
 
 **X credentials**: set `X_BEARER_TOKEN` before starting DSH (create an app in the X developer portal
 and copy its bearer token; the free tier is small and only covers a few recent-search calls). Without
