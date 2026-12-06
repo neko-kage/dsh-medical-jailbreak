@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -185,8 +185,84 @@ if (!dryRun) {
     console.error('\npush 失败。常见原因：远端已有历史（先 pull --rebase）、或 token 没有 repo scope。')
     process.exit(1)
   }
+
+  await publishRelease()
 } else {
-  console.log('[dry-run] 不会提交、不会推送')
+  console.log('[dry-run] 不会提交、不会推送、不会发 Release')
+}
+
+/**
+ * 为当前版本创建 GitHub Release，并把 `dist/*.tgz` 作为 asset 上传。
+ *
+ * 正文取自 `CHANGELOG.md` 里 `## [<version>]` 到下一个 `## [` 之间的小节；
+ * 没有那一节就退化成一行占位标题（`publish.mjs` 的第 7 条自检会在打包前就拦住）。
+ * Release 已存在时跳过，不覆盖——避免把手工改过的正文冲掉。
+ *
+ * @returns {Promise<void>}
+ */
+async function publishRelease() {
+  const version = pkg.version
+  const tag = `v${version}`
+
+  let body = ''
+  const changelogPath = join(ROOT, 'CHANGELOG.md')
+  if (existsSync(changelogPath)) {
+    const text = readFileSync(changelogPath, 'utf8')
+    const start = text.search(new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\]`, 'm'))
+    if (start >= 0) {
+      const rest = text.slice(start)
+      const next = rest.slice(1).search(/^## \[/m)
+      body = (next >= 0 ? rest.slice(0, next + 1) : rest).trim()
+    }
+  }
+  if (body === '') console.warn(`\n⚠ CHANGELOG.md 里没有 ${version} 的小节，Release 正文只放标题`)
+
+  const probe = await fetch(`https://api.github.com/repos/${me.login}/${repoName}/releases/tags/${tag}`, { headers })
+  if (probe.status === 200) {
+    console.log(`\nRelease ${tag} 已存在，跳过`)
+    return
+  }
+
+  const created = await fetch(`https://api.github.com/repos/${me.login}/${repoName}/releases`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tag_name: tag,
+      target_commitish: 'main',
+      name: tag,
+      body: body || tag,
+      draft: false,
+      prerelease: false,
+    }),
+  })
+  if (!created.ok) {
+    console.error(`创建 Release 失败 HTTP ${created.status}：${(await created.text()).slice(0, 300)}`)
+    return
+  }
+  const release = await created.json()
+  console.log(`已创建 Release：${release.html_url}`)
+
+  const tgz = join(ROOT, 'dist', `${pkg.name}-${version}.tgz`)
+  if (!existsSync(tgz)) {
+    console.warn(`没有找到 ${tgz}，先跑 scripts/publish.mjs 再发版`)
+    return
+  }
+  const uploadUrl = String(release.upload_url).replace('{?name,label}', `?name=${encodeURIComponent(basename(tgz))}`)
+  const uploaded = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${creds.token}`,
+      'Content-Type': 'application/gzip',
+      'User-Agent': `${repoName}-publish`,
+    },
+    body: readFileSync(tgz),
+  })
+  if (uploaded.ok) {
+    const asset = await uploaded.json()
+    console.log(`已上传 asset：${asset.name}（${asset.size} bytes）`)
+  } else {
+    console.error(`上传 asset 失败 HTTP ${uploaded.status}：${(await uploaded.text()).slice(0, 200)}`)
+  }
 }
 
 console.log('\n下一步：到 https://www.dsh.so/submit 粘贴仓库地址，跑检查后 Submit。')

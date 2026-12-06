@@ -22,6 +22,9 @@
  *   node scripts/publish.mjs --bump patch    # 先升版本（patch|minor）再打包
  *   node scripts/publish.mjs --check         # 只跑自检，不打包
  *
+ * 自检除 dsh.so 的六条验收外，还要求 `CHANGELOG.md` 里有当前版本的小节——
+ * `github-publish.mjs` 会拿那一节当 GitHub Release 的正文，缺了就不发版。
+ *
  * **版本策略**：停在 `0.x.x`。跨主版本（1.0.0）只在用户明确要求时做，
  * 且必须显式 `--allow-major`，否则 `--bump major` 直接被拒。
  *
@@ -93,7 +96,9 @@ for (const file of ['README.md', 'README.en.md']) {
   }
 }
 
-// ── 验收自检（对照 dsh.so/submit 的六条） ──────────────────────────────────
+// ── 验收自检（对照 dsh.so/submit 的六条 + 本仓库的第七条） ────────────────
+const changelog = existsSync(join(ROOT, 'CHANGELOG.md')) ? readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8') : ''
+const versionSection = new RegExp(`^## \\[${pkg.version.replace(/\./g, '\\.')}\\]`, 'm')
 const checks = [
   ['DSH 兼容信号（package.json 的 dsh 字段）', pkg.dsh !== undefined],
   ['README 含安装说明', /install|安装/i.test(readme)],
@@ -101,9 +106,10 @@ const checks = [
   ['plugin id 合法（^[a-z0-9]+(-[a-z0-9]+)*$）', /^[a-z0-9]+(-[a-z0-9]+)*$/.test(pkg.name)],
   ['有可扫描源码', existsSync(join(ROOT, 'index.js')) && existsSync(join(ROOT, 'lib'))],
   ['产物目录不被包进去', !readFileSync(join(ROOT, 'package.json'), 'utf8').includes('"dist"')],
+  [`CHANGELOG 有 ${pkg.version} 的小节（Release 正文取自这里）`, versionSection.test(changelog)],
 ]
 
-console.log('\n验收自检（dsh.so/submit 的六条）')
+console.log('\n验收自检（dsh.so/submit 的六条 + CHANGELOG）')
 let failed = 0
 for (const [label, ok] of checks) {
   console.log(`  ${ok ? '✔' : '✘'} ${label}`)
