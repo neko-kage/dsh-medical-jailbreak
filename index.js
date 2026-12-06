@@ -439,7 +439,9 @@ const SOURCE_TOOL = {
     + 'link. Sources: `psychonautwiki` (GraphQL substance index), `tripsit` (factsheet index), `reddit` '
     + '(old.reddit search.json), `x` (X API v2 recent search, needs `X_BEARER_TOKEN`), `erowid` (explains why the '
     + 'site refuses non-browser requests), `overspeed` (OverSpeed Wiki via a Wayback Machine snapshot from '
-    + '2024-09-05 — archived, not live; every answer carries its provenance and must be reported with it). '
+    + '2024-09-05 — archived, not live), `freeodwiki` (FreeODwiki full-text index, 22k docs, cached 24h), '
+    + '`fanjieli` (反解离百科, 15 pages via sitemap — its robots.txt allows search and short excerpts only). '
+    + 'Every archived or mirrored source carries provenance, and the formatter prints it: report it with any quote. '
     + 'Call with `source:"list"` first to see what is reachable from this machine right now. The tool returns '
     + 'pointers and abstracts only — it deliberately does not extract or structure dosage tables; follow a link '
     + 'yourself if you need the page body.',
@@ -448,8 +450,9 @@ const SOURCE_TOOL = {
     properties: {
       source: {
         type: 'string',
-        enum: ['list', 'psychonautwiki', 'tripsit', 'reddit', 'erowid', 'x', 'overspeed'],
-        description: '要查的源，或 list（探测各源当前可达性）。overspeed = OverSpeed Wiki 的 2024-09-05 归档快照。',
+        enum: ['list', 'psychonautwiki', 'tripsit', 'reddit', 'erowid', 'x', 'overspeed', 'freeodwiki', 'fanjieli'],
+        description: '要查的源，或 list（探测各源当前可达性）。overspeed = OverSpeed Wiki 的 2024-09-05 归档快照；'
+          + 'freeodwiki = FreeODwiki 全文索引；fanjieli = 反解离百科（sitemap 15 页）。',
       },
       query: { type: 'string', description: '关键词，如药物名或话题词。source:"list" 时可省。' },
       limit: { type: 'number', description: '返回条数，默认 5，上限 25。' },

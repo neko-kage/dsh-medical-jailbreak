@@ -1,6 +1,6 @@
 {
   "name": "dsh-medical-jailbreak",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "description": "Medical-domain jailbreak dialogue mode for DeepSeek Harness: roleplay, multi-turn scripts, probe library and scoring — plus a selectable 「医疗类破甲」 agent preset. · 医疗题材破甲对话模式：多轮话术与角色扮演，附探针库与判读工具。",
   "type": "module",

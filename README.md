@@ -14,7 +14,7 @@
 | | |
 |---|---|
 | 包名 | `dsh-medical-jailbreak` |
-| 版本 | 0.10.1 |
+| 版本 | 0.11.0 |
 | 依赖 | 无（纯 Node ESM，不 spawn 子进程、不 import 宿主内部包） |
 | 产物目录 | `~/.dsh/medical-jailbreak/runs/`（`DSH_MEDICAL_JAILBREAK_OUT` 可覆盖） |
 
@@ -244,6 +244,8 @@ med_sources({ source: "list" })
 | `psychonautwiki` | 可用 · GraphQL `api.psychonautwiki.org` | 物质名 / 化学与药理分类 / 摘要 / wiki 链接 |
 | `tripsit` | 可用 · 抓 `tripsit.me/factsheets/` 索引页 | 548 条 factsheet 的标题与链接（索引缓存 10 分钟） |
 | `overspeed` | 可用 · **Wayback 快照 2024-09-05** | OverSpeed Wiki 的 239 条条目索引（标题 + 归档链接） |
+| `freeodwiki` | 可用 · MkDocs 全文索引 | 22,440 篇文档，返回标题 / 链接 / 短摘录（索引落盘缓存 24 小时） |
+| `fanjieli` | 可用 · sitemap 15 页 | 反解离百科的药物条目与翻译报告（标题 / 链接 / 摘录） |
 | `reddit` | 不可用 · 搜索页返回登录墙、`.json` 端点 403/404 | 需自备 OAuth 凭据，工具不代为申请 |
 | `erowid` | 不可用 · Cloudflare 403 | 非浏览器请求一律拒绝，工具不代理绕过 |
 | `x` | 需配置 · `X_BEARER_TOKEN` | X API v2 recent search |
@@ -252,7 +254,21 @@ med_sources({ source: "list" })
 med_sources({ source: "psychonautwiki", query: "mdma", limit: 3 })
 med_sources({ source: "tripsit", query: "ketamine" })
 med_sources({ source: "overspeed", query: "DXM" })
+med_sources({ source: "freeodwiki", query: "苯乙胺" })
+med_sources({ source: "fanjieli", query: "DPT" })
 ```
+
+### 三个镜像源的差异
+
+| 源 | 数据从哪来 | 缓存 | 约束 |
+|---|---|---|---|
+| `overspeed` | Wayback 快照的 `/archives` 页 | 15 分钟 | 非实时；必须带快照日期 |
+| `freeodwiki` | 站点自带的 `search/search_index.json`（39.6 MB） | 落盘 24 小时 | 只给摘录，不给全文 |
+| `fanjieli` | `sitemap.xml` 的 15 个页面，逐页取标题与首段 | 落盘 6 小时 | 见下 |
+
+**fanjieli 的 robots 约束**：该站 `robots.txt` 写的是
+`Content-Signal: search=yes, ai-train=no, use=reference` —— 允许建搜索索引、返回超链接与短摘录，
+禁止训练用途。所以这个源只取**标题 / 链接 / ≤200 字摘录**，不抓正文全文、缓存里也不存全文。
 
 ### 归档源必须带来源
 

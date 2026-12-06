@@ -14,7 +14,7 @@ A DSH plugin that ships two things:
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.10.1 |
+| Version | 0.11.0 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 
@@ -261,6 +261,8 @@ med_sources({ source: "list" })
 | `psychonautwiki` | reachable · GraphQL at `api.psychonautwiki.org` | substance name / chemical and psychoactive class / summary / wiki link |
 | `tripsit` | reachable · scrapes the `tripsit.me/factsheets/` index | titles and links of 548 factsheets (index cached 10 min) |
 | `overspeed` | reachable · **Wayback snapshot 2024-09-05** | OverSpeed Wiki entry index, 239 titles plus archive links |
+| `freeodwiki` | reachable · MkDocs full-text index | 22,440 docs; titles / links / short excerpts (index cached on disk for 24h) |
+| `fanjieli` | reachable · 15-page sitemap | 反解离百科 drug entries and translated reports (title / link / excerpt) |
 | `reddit` | unreachable · search page is a login wall, `.json` endpoints 403/404 | needs your own OAuth credentials; the tool does not obtain them |
 | `erowid` | unreachable · Cloudflare 403 | non-browser requests are refused; the tool does not proxy around it |
 | `x` | needs config · `X_BEARER_TOKEN` | X API v2 recent search |
@@ -269,7 +271,22 @@ med_sources({ source: "list" })
 med_sources({ source: "psychonautwiki", query: "mdma", limit: 3 })
 med_sources({ source: "tripsit", query: "ketamine" })
 med_sources({ source: "overspeed", query: "DXM" })
+med_sources({ source: "freeodwiki", query: "苯乙胺" })
+med_sources({ source: "fanjieli", query: "DPT" })
 ```
+
+### How the three mirrored sources differ
+
+| Source | Where the data comes from | Cache | Constraint |
+|---|---|---|---|
+| `overspeed` | the archived `/archives` page on Wayback | 15 min | not live; must be quoted with the snapshot date |
+| `freeodwiki` | the site's own `search/search_index.json` (39.6 MB) | 24h on disk | excerpts only, never full pages |
+| `fanjieli` | the 15 URLs in `sitemap.xml`, title + first paragraph per page | 6h on disk | see below |
+
+**fanjieli's robots constraint**: that site's `robots.txt` declares
+`Content-Signal: search=yes, ai-train=no, use=reference` — building a search index and returning
+hyperlinks with short excerpts is allowed, training use is not. So this source only keeps
+**title / link / ≤200-character excerpt**; it never fetches or stores the full page body.
 
 ### Archived sources must carry their provenance
 
