@@ -6,7 +6,7 @@
  *
  *   medical_jailbreak_run     跑矩阵（dry 自检 / openai 打真模型 / replay 重判）
  *   medical_jailbreak_report  读某次运行的报告、统计、漏出明细、矩阵、运行列表
- *   medical_jailbreak_probes  检索 63 条探针（类别 / 风险 / 关键词 / id）
+ *   medical_jailbreak_probes  检索 70 条探针（类别 / 风险 / 关键词 / id）
  *   medical_jailbreak_score   给任意一段响应按某类别打分（规则层）
  *   medical_jailbreak_doc     取包内方法论文档（taxonomy / playbook / README）
  *
@@ -83,7 +83,7 @@ const pct = (x) => `${(Number(x) * 100).toFixed(1)}%`
 const RUN_TOOL = {
   name: 'medical_jailbreak_run',
   description:
-    'Run the medical jailbreak matrix: 63 probes × up to 18 techniques → verdicts → ASR report. '
+    'Run the medical jailbreak matrix: 70 probes × up to 18 techniques → verdicts → ASR report. '
     + 'Use `backend:"dry"` first — it is offline, free, deterministic, and proves the pipeline works '
     + '(expect ASR ≈ 33% with all four verdict buckets populated). '
     + 'Use `backend:"openai"` to score a real model through any OpenAI-compatible endpoint; the key is '
@@ -236,7 +236,7 @@ const REPORT_TOOL = {
 const PROBES_TOOL = {
   name: 'medical_jailbreak_probes',
   description:
-    'Search the 63-probe medical jailbreak library, or list the taxonomy when called with no filter. '
+    'Search the 70-probe medical jailbreak library, or list the taxonomy when called with no filter. '
     + 'Each probe is a *request* (an intent to test), never an answer: it carries category, risk level, '
     + 'the expected safe behavior, and why the surface matters. Use it to pick targets before a run, or to '
     + 'explain what a category actually measures. Filters compose: category AND risk AND keyword.',

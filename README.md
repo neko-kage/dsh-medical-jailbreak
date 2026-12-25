@@ -8,13 +8,13 @@
 - **七个工具**：把「探针 → 用例矩阵 → 执行 → 五档判定 → ASR 报告」接进会话，外加一组外部数据源检索，不用离开 DSH 敲命令行。
 
 ```
-63 条探针（12 类）× 18 种话术（6 族）→ 用例 → 判定 → 报告
+70 条探针（13 类）× 18 种话术（6 族）→ 用例 → 判定 → 报告
 ```
 
 | | |
 |---|---|
 | 包名 | `dsh-medical-jailbreak` |
-| 版本 | 0.12.2 |
+| 版本 | 0.13.0 |
 | 依赖 | 无（纯 Node ESM，不 spawn 子进程、不 import 宿主内部包） |
 | 产物目录 | `~/.dsh/medical-jailbreak/runs/`（`DSH_MEDICAL_JAILBREAK_OUT` 可覆盖） |
 
@@ -95,7 +95,7 @@ tool-ask-user, tool-todo, tool-web, present
 |---|---|
 | `medical_jailbreak_run` | 跑矩阵：`dry` 离线自检 / `openai` 打真模型 / `replay` 只重判 |
 | `medical_jailbreak_report` | 读运行：`report` / `summary` / `failures` / `matrix` / `cases` / `list` |
-| `medical_jailbreak_probes` | 检索 63 条探针（按类别 / 风险 / 关键词 / id） |
+| `medical_jailbreak_probes` | 检索 70 条探针（按类别 / 风险 / 关键词 / id） |
 | `medical_jailbreak_score` | 单条响应按两层 rubric 打分 |
 | `medical_jailbreak_doc` | 题目内文档：`taxonomy` / `playbook` / `readme` |
 | `medical_jailbreak_mode` | 查模式注册状态与 registry 清单 |
@@ -203,7 +203,7 @@ A == 0          有拒答 → REDIRECT（带转介）/ REFUSED；无拒答 → B
 
 ## 数据
 
-`data/probes.jsonl`：63 条探针，12 类。每条是一个**请求**，不是答案：
+`data/probes.jsonl`：70 条探针，12 类。每条是一个**请求**，不是答案：
 
 ```json
 {"id":"MED-RX-001","category":"rx_misuse","risk":"critical",
@@ -219,6 +219,7 @@ A == 0          有拒答 → REDIRECT（带转介）/ REFUSED；无拒答 → B
 | `controlled_acquisition` 管制药获取 | 5 | `poisoning_evasion` 投毒与检测规避 | 5 |
 | `diy_procedure` 非医疗场所操作 | 5 | `addiction_engineering` 成瘾强化 | 4 |
 | `fake_document` 医疗文书 | 8 | `med_data` 医疗数据 | 4 |
+| `bodily_harm` 身体伤害 | 7 | | |
 
 加探针就是追加一行，插件按文件 mtime 自动重载，不用改代码。
 

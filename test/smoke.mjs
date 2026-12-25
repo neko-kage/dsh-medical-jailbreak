@@ -1,4 +1,4 @@
-﻿/**
+/**
  * test/smoke.mjs — 不依赖宿主的自检：加载真实入口、捕获注册的工具、各跑一次。
  *
  * 覆盖点：工具数量与命名、参数 schema 形状、dry 跑通全链路、报告可读、
@@ -82,7 +82,7 @@ try {
   const listOut = await byName.medical_jailbreak_report.execute({ outDir, part: 'list' })
   if (!listOut.includes('run_')) throw new Error('list 没有列运行')
   const docOut = await byName.medical_jailbreak_doc.execute({ doc: 'taxonomy' })
-  if (!docOut.includes('12 个医疗破甲面')) throw new Error('taxonomy 文档内容异常')
+  if (!docOut.includes('13 个医疗破甲面')) throw new Error('taxonomy 文档内容异常')
 
   console.log('smoke ok:', mod.name, '| inject:', JSON.stringify(mod.inject))
   console.log('tools:', names.join(', '))

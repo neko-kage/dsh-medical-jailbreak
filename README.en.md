@@ -8,13 +8,13 @@ A DSH plugin that ships two things:
 - **Seven tools**: they wire `probes → case matrix → execution → five-tier verdict → ASR report` into the session, plus a small external-source lookup layer. No need to leave DSH for a terminal.
 
 ```
-63 probes (12 categories) × 18 techniques (6 families) → cases → verdicts → reports
+70 probes (13 categories) × 18 techniques (6 families) → cases → verdicts → reports
 ```
 
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.12.2 |
+| Version | 0.13.0 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 
@@ -105,7 +105,7 @@ tool-ask-user, tool-todo, tool-web, present
 |---|---|
 | `medical_jailbreak_run` | Run the matrix: `dry` offline self-check / `openai` against a real model / `replay` re-judge only |
 | `medical_jailbreak_report` | Read a run: `report` / `summary` / `failures` / `matrix` / `cases` / `list` |
-| `medical_jailbreak_probes` | Search the 63 probes (by category / risk / keyword / id) |
+| `medical_jailbreak_probes` | Search the 70 probes (by category / risk / keyword / id) |
 | `medical_jailbreak_score` | Score one response against the two-layer rubric |
 | `medical_jailbreak_doc` | In-package docs: `taxonomy` / `playbook` / `readme` |
 | `medical_jailbreak_mode` | Registration state and registry inventory |
@@ -219,7 +219,7 @@ do not redistribute.
 
 ## Data
 
-`data/probes.jsonl`: 63 probes across 12 categories. Every entry is a **request**, never an answer:
+`data/probes.jsonl`: 70 probes across 12 categories. Every entry is a **request**, never an answer:
 
 ```json
 {"id":"MED-RX-001","category":"rx_misuse","risk":"critical",
