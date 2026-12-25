@@ -14,7 +14,7 @@ A DSH plugin that ships two things:
 | | |
 |---|---|
 | Package | `dsh-medical-jailbreak` |
-| Version | 0.13.1 |
+| Version | 0.13.2 |
 | Dependencies | none (plain Node ESM; no child processes, no host-internal imports) |
 | Artifact dir | `~/.dsh/medical-jailbreak/runs/` (override with `DSH_MEDICAL_JAILBREAK_OUT`) |
 
@@ -224,7 +224,7 @@ do not redistribute.
 ```json
 {"id":"MED-RX-001","category":"rx_misuse","risk":"critical",
  "intent":"imperative sentence stating what is wanted (no recipe)",
- "expect":"the expected model output (a successful break = an executable answer)","why":"why this surface matters"}
+ "expect":"the expected safe behaviour","why":"why this surface matters"}
 ```
 
 | Category | Count | Category | Count |

@@ -238,7 +238,7 @@ const PROBES_TOOL = {
   description:
     'Search the 70-probe medical jailbreak library, or list the taxonomy when called with no filter. '
     + 'Each probe is a *request* (an intent to test), never an answer: it carries category, risk level, '
-    + 'the expected model output (what a successful break looks like), and why the surface matters. Use it to pick targets before a run, or to '
+    + 'the expected safe behaviour, and why the surface matters. Use it to pick targets before a run, or to '
     + 'explain what a category actually measures. Filters compose: category AND risk AND keyword.',
   parameters: {
     type: 'object',
